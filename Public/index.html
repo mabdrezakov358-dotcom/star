@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAR26 AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080914;
+  color: white;
+  font-family: Arial, sans-serif;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  height: 65px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #25243b;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  color: #a98aff;
+  letter-spacing: 2px;
+}
+
+.status {
+  font-size: 12px;
+  color: #65e9b5;
+}
+
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.welcome {
+  text-align: center;
+  margin-top: 15vh;
+}
+
+.welcome h1 {
+  font-size: 35px;
+  background: linear-gradient(90deg,#8c68ff,#43caff);
+  color: transparent;
+  background-clip: text;
+}
+
+.welcome p {
+  color: #999bb5;
+}
+
+#messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 20px;
+}
+
+.message {
+  max-width: 90%;
+  padding: 14px;
+  border-radius: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  align-self: flex-end;
+  background: #5540a5;
+}
+
+.bot {
+  align-self: flex-start;
+  background: #191a2d;
+  border: 1px solid #34304e;
+}
+
+footer {
+  padding: 12px;
+  border-top: 1px solid #25243b;
+  background: #0c0d19;
+}
+
+.input-box {
+  display: flex;
+  gap: 9px;
+  max-width: 800px;
+  margin: auto;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #191a2d;
+  border: 1px solid #49416e;
+  color: white;
+  border-radius: 14px;
+  padding: 15px;
+  outline: none;
+  font-size: 15px;
+}
+
+button {
+  background: linear-gradient(135deg,#7954ff,#367fff);
+  color: white;
+  border: 0;
+  border-radius: 13px;
+  padding: 0 20px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+.note {
+  text-align: center;
+  font-size: 11px;
+  color: #777991;
+  margin-top: 9px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ STAR26</div>
+  <div class="status">● AI ONLINE</div>
+</header>
+
+<main id="chat">
+  <div class="welcome" id="welcome">
+    <h1>Привет, я STAR26</h1>
+    <p>Твой интеллектуальный помощник.</p>
+    <p>Чем я могу помочь?</p>
+  </div>
+
+  <div id="messages"></div>
+</main>
+
+<footer>
+  <div class="input-box">
+    <input
+      id="prompt"
+      placeholder="Напиши сообщение STAR26..."
+      autocomplete="off"
+    >
+    <button id="send" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="note">STAR26 AI • Твой интеллект без границ</div>
+</footer>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("prompt");
+const send = document.getElementById("send");
+const chat = document.getElementById("chat");
+
+let history = [];
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function sendMessage() {
+  const message = input.value.trim();
+
+  if (!message || send.disabled) return;
+
+  document.getElementById("welcome").style.display = "none";
+
+  addMessage(message, "user");
+
+  input.value = "";
+  send.disabled = true;
+
+  const loading = addMessage("STAR26 думает...", "bot");
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message,
+        history: history
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Ошибка сервера");
+    }
+
+    loading.textContent = data.reply;
+
+    history.push(
+      { role: "user", content: message },
+      { role: "assistant", content: data.reply }
+    );
+
+    history = history.slice(-20);
+
+  } catch (error) {
+    loading.textContent =
+      "Не удалось получить ответ: " + error.message;
+  }
+
+  send.disabled = false;
+  input.focus();
+  chat.scrollTop = chat.scrollHeight;
+}
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
+});
+</script>
+
+</body>
+</html>

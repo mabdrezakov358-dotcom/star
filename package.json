@@ -1,0 +1,14 @@
+{
+  "name": "star",
+  "version": "1.0.0",
+  "description": "STAR26 AI Assistant",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "openai": "^4.77.0",
+    "dotenv": "^16.4.7"
+  }
+}
